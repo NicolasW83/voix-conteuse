@@ -12,6 +12,7 @@ import subprocess
 import tempfile
 import time
 
+import posee
 import voix_conteuse
 
 parser = argparse.ArgumentParser()
@@ -38,6 +39,7 @@ os.makedirs(os.path.join(args.sortie, 'mp3'), exist_ok=True)
 os.makedirs(os.path.join(args.sortie, 'doutes'), exist_ok=True)
 if reste:
     conteuse = voix_conteuse.Conteuse()
+    courte = posee.Posee(conteuse)      # pour les phrases très courtes
     print(f'Modèles prêts en {time.time() - debut:.0f} s.', flush=True)
 for rang, numero in enumerate(reste, 1):
     if time.time() - debut > args.minutes * 60:
@@ -47,7 +49,8 @@ for rang, numero in enumerate(reste, 1):
     mp3 = os.path.join(args.sortie, 'mp3', numero + '.mp3')
     with tempfile.TemporaryDirectory() as temporaire:
         wav = os.path.join(temporaire, 'voix.wav')
-        doute = conteuse.dire(phrases[numero], wav)
+        voix = courte if len(phrases[numero]) <= voix_conteuse.PHRASE else conteuse
+        doute = voix.dire(phrases[numero], wav)
         # même finition que generer-audios.py : silence au début, volume égalisé, mono, 48 kbit/s
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav,
                         '-af', f'atempo={voix_conteuse.VITESSE},adelay=80,loudnorm=I=-18:TP=-2:LRA=9',
