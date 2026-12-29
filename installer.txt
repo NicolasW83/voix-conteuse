@@ -1,0 +1,7 @@
+voxcpm
+librosa
+soundfile
+phonemizer-fork
+espeakng-loader
+torch==2.9.1
+torchaudio==2.9.1
