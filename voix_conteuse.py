@@ -34,6 +34,8 @@ VITESSE = 0.9               # 0.9 = débit à 90 %, pour les petits
 PRISES = 4                  # nombre d'essais au plus pour une phrase
 RESSEMBLANCE = 0.8          # 1 = exactement les sons attendus
 HAUTEUR = (150, 330)        # en hertz ; la Conteuse parle vers 215
+HAUTEUR_PHRASE = 260        # maximum pour une vraie phrase : au-dessus, le ton est trop enjoué
+PHRASE = 30                 # une vraie phrase a plus de 30 lettres ; « Bravo ! » peut monter plus haut
 ECOUTE = 'Cnam-LMSSC/wav2vec2-french-phonemizer'   # le logiciel qui écoute (licence MIT)
 REGLAGE = 'conteuse-2'      # à changer si un réglage ci-dessus change : tout sera refait
 
@@ -133,7 +135,8 @@ class Conteuse:
         hauteurs, chantees, _ = librosa.pyin(son, fmin=70, fmax=600, sr=16000)
         hauteurs = hauteurs[chantees]
         # moins de 0,1 s de voix claire = voix chuchotée ou cassée
-        juste = len(hauteurs) >= 4 and HAUTEUR[0] <= numpy.median(hauteurs) <= HAUTEUR[1]
+        maximum = HAUTEUR_PHRASE if len(texte) > PHRASE else HAUTEUR[1]
+        juste = len(hauteurs) >= 4 and HAUTEUR[0] <= numpy.median(hauteurs) <= maximum
         return note, bool(juste), (('à vérifier : ' + ', '.join(rates) + ' ; ') if rates else '') + f'sons entendus : {entendu}'
 
     def dire(self, texte, fichier_wav):
@@ -148,7 +151,7 @@ class Conteuse:
             if meilleure is None or (juste, note) > meilleure[:2]:
                 meilleure = (juste, note, entendu, son)
             # phrase courte = un nom, souvent : on vise mieux que « acceptable », ça coûte peu de temps
-            if juste and note >= (0.97 if len(texte) <= 30 else RESSEMBLANCE):
+            if juste and note >= (0.97 if len(texte) <= PHRASE else RESSEMBLANCE):
                 break
         juste, note, entendu, son = meilleure
         soundfile.write(fichier_wav, son, self.frequence)
