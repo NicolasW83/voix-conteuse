@@ -1,0 +1,81 @@
+# -*- coding: utf-8 -*-
+"""
+REPRENDRE.PY — refait les phrases mal dites, avec d'autres façons de les écrire
+    python reprendre.py --lot 1 --lots 3 --sortie sortie
+Dans reprises.json, pour chaque phrase (par son numéro) :
+    "variantes" : les façons d'écrire à essayer, la meilleure d'abord
+    "attendu"   : (facultatif) ce qu'on doit entendre, si le contrôle se trompe sur la phrase d'origine
+On garde la meilleure prise, sous le même numéro : le reste de l'appli ne change pas.
+"""
+import argparse
+import json
+import os
+import subprocess
+import tempfile
+import time
+
+import soundfile
+
+import posee
+import voix_conteuse
+
+parser = argparse.ArgumentParser()
+parser.add_argument('--lot', type=int, required=True)
+parser.add_argument('--lots', type=int, required=True)
+parser.add_argument('--sortie', default='sortie')
+args = parser.parse_args()
+
+with open('phrases.json', encoding='utf-8') as f:
+    phrases = json.load(f)
+with open('reprises.json', encoding='utf-8') as f:
+    reprises = json.load(f)
+ordre = sorted(reprises, key=lambda numero: (-len(phrases[numero]), numero))[args.lot - 1::args.lots]
+for dossier in ('mp3', 'doutes'):
+    os.makedirs(os.path.join(args.sortie, dossier), exist_ok=True)
+
+c = voix_conteuse.Conteuse()
+courte = posee.Posee(c)
+PRISES = 4      # par façon d'écrire
+
+
+def candidats(texte):
+    """Fabrique des prises d'un texte, l'une après l'autre."""
+    if len(texte) <= voix_conteuse.PHRASE:
+        with tempfile.TemporaryDirectory() as temporaire:
+            wav = os.path.join(temporaire, 'voix.wav')
+            courte.dire(texte, wav)             # choisit déjà parmi 6 prises
+            yield soundfile.read(wav, dtype='float32')[0]
+        return
+    for prise in range(PRISES):
+        c.torch.manual_seed(50 + prise)
+        yield c.modele.generate(text=texte, reference_wav_path=voix_conteuse.REFERENCE, cfg_value=2.0, inference_timesteps=10)
+
+
+for rang, numero in enumerate(ordre, 1):
+    depart = time.time()
+    attendu = reprises[numero].get('attendu', phrases[numero])
+    meilleure = None
+    for texte in reprises[numero]['variantes']:
+        for son in candidats(texte):
+            note, juste, entendu = c.controler(son, attendu)
+            accent = entendu.count('ɾ')         # des « r » roulés : la voix a pris un accent étranger
+            valeur = (juste, -accent, note)
+            print(f'   {texte[:50]} | {valeur} | {entendu[:300]}', flush=True)
+            if meilleure is None or valeur > meilleure[0]:
+                meilleure = (valeur, son, entendu, texte)
+            if juste and not accent and note >= 0.85:
+                break
+        if juste and not accent and note >= 0.85:
+            break
+    (juste, accent, note), son, entendu, texte = meilleure
+    bon = juste and not accent and note >= voix_conteuse.RESSEMBLANCE
+    with tempfile.TemporaryDirectory() as temporaire:
+        wav = os.path.join(temporaire, 'voix.wav')
+        soundfile.write(wav, son, c.frequence)
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav,
+                        '-af', f'atempo={voix_conteuse.VITESSE},adelay=80,loudnorm=I=-18:TP=-2:LRA=9',
+                        '-ac', '1', '-ar', '22050', '-b:a', '48k', os.path.join(args.sortie, 'mp3', numero + '.mp3')], check=True)
+    # un fichier « {} » dans doutes/ veut dire : c'était douteux, c'est réglé
+    with open(os.path.join(args.sortie, 'doutes', numero + '.json'), 'w', encoding='utf-8') as f:
+        json.dump({} if bon else {'texte': phrases[numero], 'probleme': entendu}, f, ensure_ascii=False)
+    print(f'[{rang}/{len(ordre)}] {time.time() - depart:.0f} s' + ('' if bon else ' : À RÉÉCOUTER') + f' | {texte} | {entendu}', flush=True)

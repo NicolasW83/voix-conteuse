@@ -1,0 +1,76 @@
+# Refait les phrases de reprises.json, sous le même numéro (voir reprendre.py).
+name: Reprendre des phrases
+
+on:
+  workflow_dispatch:
+    inputs:
+      lots:
+        description: "Numéros des lots, entre crochets"
+        default: "[1,2]"
+      total:
+        description: "Nombre total de lots"
+        default: "2"
+
+concurrency: reprendre
+permissions:
+  contents: read
+
+jobs:
+  lot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false      # un lot en panne n'arrête pas les autres
+      max-parallel: 6       # on reste raisonnable avec les machines de GitHub
+      matrix:
+        lot: ${{ fromJSON(inputs.lots) }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: installer.txt
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install -q -r installer.txt && pip freeze | grep -iE '^(torch|voxcpm|transformers|librosa|phonemizer|espeakng)'
+      - uses: actions/cache@v5
+        with:
+          path: ~/.cache/huggingface
+          key: modeles-1
+      - name: Fabriquer
+        env:
+          LOT: ${{ matrix.lot }}
+          TOTAL: ${{ inputs.total }}
+        run: python reprendre.py --lot "$LOT" --lots "$TOTAL"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: lot-${{ matrix.lot }}
+          path: sortie
+          retention-days: 7
+
+  ranger:
+    needs: lot
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: lot-*
+          path: recu
+          merge-multiple: true
+      - name: Ranger dans la branche « voix »
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch -q --depth 1 origin voix; then git switch -q -C voix FETCH_HEAD
+          else git switch -q --orphan voix; fi
+          mkdir -p mp3 doutes
+          cp -r recu/mp3/. mp3/
+          cp -r recu/doutes/. doutes/ 2>/dev/null || true
+          git add mp3 doutes
+          git diff --cached --quiet || git commit -q -m "Voix : $(ls mp3 | wc -l) phrases"
+          git push -q origin voix
