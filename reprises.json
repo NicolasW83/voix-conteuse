@@ -1,27 +1,16 @@
 {
  "7ee762b0933b": {
   "variantes": [
+   "C'est ça ! Le Kèntrosaure rentre chez lui, avec toutes ses piques.",
    "C'est ça. Le Kèntrosaure rentre chez lui, avec toutes ses piques.",
-   "C'est ça. Le Kène-trozore rentre chez lui, avec toutes ses piques.",
    "C'est ça ! Le Kintrosaure rentre chez lui, avec toutes ses piques.",
+   "C'est ça ! Le Kène-trozore rentre chez lui, avec toutes ses piques.",
    "C'est ça. Le Kintrozore rentre chez lui, avec toutes ses piques."
   ],
   "entendre": [
    "^sɛsa",
    "k(ɛ̃|ɛn)tʁozɔʁ"
-  ]
- },
- "36f6f2d20417": {
-  "variantes": [
-   "Bienvenue à Tèn-da-gourou, en Afrique ! Au loin, il y a la mer. Et ici, les arbres sont très, très hauts. Lève la tête !",
-   "Bienvenue à Tène-da-gourou, en Afrique ! Au loin, il y a la mer. Et ici, les arbres sont très, très hauts. Lève la tête !",
-   "Bienvenue à Tènn-dagourou, en Afrique ! Au loin, il y a la mer. Et ici, les arbres sont très, très hauts. Lève la tête !",
-   "Bienvenue à Tène dagourou, en Afrique ! Au loin, il y a la mer. Et ici, les arbres sont très, très hauts. Lève la tête !",
-   "Bienvenue à Taine-da-gourou, en Afrique ! Au loin, il y a la mer. Et ici, les arbres sont très, très hauts. Lève la tête !"
   ],
-  "entendre": [
-   "^bjɛ̃",
-   "t(ɛn|ɛ̃)daɡuʁu"
-  ]
+  "souffle": 70
  }
 }
