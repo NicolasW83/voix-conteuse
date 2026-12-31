@@ -1,26 +1,11 @@
 {
- "7ee762b0933b": {
+ "36f6f2d20417": {
   "variantes": [
-   "C'est ça. Le Kèntrosaure rentre chez lui, avec toutes ses piques.",
-   "C'est ça ! Le Kène-trosaure rentre chez lui, avec toutes ses piques.",
-   "C'est ça. Le Kène-trozore rentre chez lui, avec toutes ses piques.",
-   "C'est ça ! Le Kèntrosaure rentre chez lui, avec toutes ses piques."
-  ]
- },
- "e497155aa8df": {
-  "variantes": [
-   "Bienvenue à Jiou-faux-tangue, en Chine ! Voici une forêt aux feuilles dorées. Regarde bien entre les arbres : ici, on plane !",
-   "Bienvenue à Jioufautangue, en Chine ! Voici une forêt aux feuilles dorées. Regarde bien entre les arbres : ici, on plane !",
-   "Bienvenue à Jiou-fo-tangue, en Chine ! Voici une forêt aux feuilles dorées. Regarde bien entre les arbres : ici, on plane !"
+   "Bienvenue à Tèn-da-gourou, en Afrique ! Au loin, il y a la mer. Et ici, les arbres sont très, très hauts. Lève la tête !",
+   "Bienvenue à Tène-da-gourou, en Afrique ! Au loin, il y a la mer. Et ici, les arbres sont très, très hauts. Lève la tête !",
+   "Bienvenue à Taine-da-gourou, en Afrique ! Au loin, il y a la mer. Et ici, les arbres sont très, très hauts. Lève la tête !",
+   "Bienvenue à Tènda-gourou, en Afrique ! Au loin, il y a la mer. Et ici, les arbres sont très, très hauts. Lève la tête !"
   ],
-  "attendu": "Bienvenue à Jiou-faux-tangue, en Chine ! Voici une forêt aux feuilles dorées. Regarde bien entre les arbres : ici, on plane !"
- },
- "facff61426c9": {
-  "variantes": [
-   "Jiou-faux-tangue",
-   "Jioufautangue",
-   "Jiou-fo-tangue"
-  ],
-  "attendu": "Jiou-faux-tangue"
+  "attendu": "Bienvenue à Tèn-da-gourou, en Afrique ! Au loin, il y a la mer. Et ici, les arbres sont très, très hauts. Lève la tête !"
  }
 }
