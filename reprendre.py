@@ -7,6 +7,8 @@ Dans reprises.json, pour chaque phrase (par son numéro) :
     "attendu"   : (facultatif) ce qu'on doit entendre, si le contrôle se trompe sur la phrase d'origine
     "entendre"  : (facultatif) les sons exigés, sans espaces, en expressions régulières (quand le contrôle est trop indulgent)
     "souffle"   : (facultatif) durée minimum, en millisecondes, du souffle d'un « s » au début (sinon on entend « té ça »)
+    "calme"     : (facultatif) nombre de prises par façon d'écrire ; on les fait toutes et on garde la plus posée
+                  (voix basse, fin qui descend). Les bonnes prises vont aussi dans sortie/prises/, pour les comparer.
 On garde la meilleure prise, sous le même numéro : le reste de l'appli ne change pas.
 """
 import argparse
@@ -17,6 +19,7 @@ import subprocess
 import tempfile
 import time
 
+import librosa
 import numpy
 import soundfile
 
@@ -56,7 +59,24 @@ def souffle(son, frequence):
     return 5 * (voyelle - int(numpy.argmax(aigu[:voyelle] > 0.1 * aigu[:voyelle].max())))
 
 
-def candidats(texte):
+def hauteurs(son, frequence):
+    """Hauteur de la voix en hertz : (au début, au milieu, à la fin)."""
+    son = librosa.resample(son, orig_sr=frequence, target_sr=16000)
+    h, chantees, _ = librosa.pyin(son, fmin=70, fmax=600, sr=16000)
+    h = h[chantees]
+    return [round(float(numpy.median(x))) for x in (h[:len(h) // 3], h, h[-12:])]
+
+
+def ecrire(son, fichier):
+    with tempfile.TemporaryDirectory() as temporaire:
+        wav = os.path.join(temporaire, 'voix.wav')
+        soundfile.write(wav, son, c.frequence)
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav,
+                        '-af', f'atempo={voix_conteuse.VITESSE},adelay=80,loudnorm=I=-18:TP=-2:LRA=9',
+                        '-ac', '1', '-ar', '22050', '-b:a', '48k', fichier], check=True)
+
+
+def candidats(texte, prises=PRISES):
     """Fabrique des prises d'un texte, l'une après l'autre."""
     if len(texte) <= voix_conteuse.PHRASE:
         with tempfile.TemporaryDirectory() as temporaire:
@@ -64,7 +84,7 @@ def candidats(texte):
             courte.dire(texte, wav)             # choisit déjà parmi 6 prises
             yield soundfile.read(wav, dtype='float32')[0]
         return
-    for prise in range(PRISES):
+    for prise in range(prises):
         c.torch.manual_seed(50 + prise)
         yield c.modele.generate(text=texte, reference_wav_path=voix_conteuse.REFERENCE, cfg_value=2.0, inference_timesteps=10)
 
@@ -74,9 +94,11 @@ for rang, numero in enumerate(ordre, 1):
     attendu = reprises[numero].get('attendu', phrases[numero])
     exiges = reprises[numero].get('entendre', [])
     minimum = reprises[numero].get('souffle', 0)
+    calme = reprises[numero].get('calme', 0)
+    rang_prise = 0
     meilleure = None
     for texte in reprises[numero]['variantes']:
-        for son in candidats(texte):
+        for son in candidats(texte, calme or PRISES):
             note, juste, entendu = c.controler(son, attendu)
             accent = entendu.count('ɾ')         # des « r » roulés : la voix a pris un accent étranger
             sons = entendu.split('sons entendus : ')[1].replace(' ', '')
@@ -91,21 +113,24 @@ for rang, numero in enumerate(ordre, 1):
                 if duree < minimum:
                     note = min(note, 0.3)       # début avalé
             valeur = (juste, -accent, note, presents)
+            if calme:
+                debut, milieu, fin = hauteurs(numpy.asarray(son, dtype='float32'), c.frequence)
+                valeur = (juste, -accent, note, -(debut + milieu + fin))
+                entendu += f' ; hauteur {debut} {milieu} {fin}'
+                if juste and not accent and note >= 0.85:
+                    rang_prise += 1
+                    os.makedirs(os.path.join(args.sortie, 'prises'), exist_ok=True)
+                    ecrire(son, os.path.join(args.sortie, 'prises', f'{numero}-{debut + milieu + fin}-{rang_prise}.mp3'))
             print(f'   {texte[:50]} | {valeur} | {entendu[:300]}', flush=True)
             if meilleure is None or valeur > meilleure[0]:
                 meilleure = (valeur, son, entendu, texte)
-            if juste and not accent and note >= 0.85:
+            if not calme and juste and not accent and note >= 0.85:
                 break
-        if juste and not accent and note >= 0.85:
+        if not calme and juste and not accent and note >= 0.85:
             break
     (juste, accent, note, _), son, entendu, texte = meilleure
     bon = juste and not accent and note >= voix_conteuse.RESSEMBLANCE
-    with tempfile.TemporaryDirectory() as temporaire:
-        wav = os.path.join(temporaire, 'voix.wav')
-        soundfile.write(wav, son, c.frequence)
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav,
-                        '-af', f'atempo={voix_conteuse.VITESSE},adelay=80,loudnorm=I=-18:TP=-2:LRA=9',
-                        '-ac', '1', '-ar', '22050', '-b:a', '48k', os.path.join(args.sortie, 'mp3', numero + '.mp3')], check=True)
+    ecrire(son, os.path.join(args.sortie, 'mp3', numero + '.mp3'))
     # un fichier « {} » dans doutes/ veut dire : c'était douteux, c'est réglé
     with open(os.path.join(args.sortie, 'doutes', numero + '.json'), 'w', encoding='utf-8') as f:
         json.dump({} if bon else {'texte': phrases[numero], 'probleme': entendu}, f, ensure_ascii=False)
