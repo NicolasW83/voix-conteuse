@@ -1,19 +1,59 @@
 {
- "7ee762b0933b": {
+ "1f84b74a77f2": {
   "variantes": [
-   "C'est ça. Le Kèntrosaure rentre chez lui, avec toutes ses piques.",
-   "C'est ça. Le Kennetrosaure rentre chez lui, avec toutes ses piques.",
-   "C'est ça. Le Quènetrosaure rentre chez lui, avec toutes ses piques.",
-   "C'est ça. Le Kène trosaure rentre chez lui, avec toutes ses piques.",
-   "C'est ça. Le Kaine-trosaure rentre chez lui, avec toutes ses piques.",
-   "C'est ça. Le Kènetrozore rentre chez lui, avec toutes ses piques."
+   "Et en bas, qui voilà ? C'est le Kèntrosaure, avec ses grandes piques. Lui, il est petit. Il mange les fougères, juste au-dessus du sol.",
+   "Et en bas, qui voilà ? C'est le Kennetrosaure, avec ses grandes piques. Lui, il est petit. Il mange les fougères, juste au-dessus du sol.",
+   "Et en bas, qui voilà ? C'est le Quènetrosaure, avec ses grandes piques. Lui, il est petit. Il mange les fougères, juste au-dessus du sol.",
+   "Et en bas, qui voilà ? C'est le Kène trosaure, avec ses grandes piques. Lui, il est petit. Il mange les fougères, juste au-dessus du sol.",
+   "Et en bas, qui voilà ? C'est le Kaine-trosaure, avec ses grandes piques. Lui, il est petit. Il mange les fougères, juste au-dessus du sol.",
+   "Et en bas, qui voilà ? C'est le Kènetrozore, avec ses grandes piques. Lui, il est petit. Il mange les fougères, juste au-dessus du sol."
   ],
   "entendre": [
-   "^sɛsa",
-   "kɛnə?tʁozɔʁ",
-   "pik$"
+   "^eɑ̃ba",
+   "kɛnə?tʁozɔʁ"
+  ]
+ },
+ "8965e674726d": {
+  "variantes": [
+   "Le Kèntrosaure !",
+   "Le Kennetrosaure !",
+   "Le Quènetrosaure !",
+   "Le Kène trosaure !",
+   "Le Kaine-trosaure !",
+   "Le Kènetrozore !"
   ],
-  "souffle": 60,
-  "calme": 10
+  "entendre": [
+   "^lə",
+   "kɛnə?tʁozɔʁ"
+  ]
+ },
+ "a9dc78e57924": {
+  "variantes": [
+   "Attention, ça pique ! Le Kèntrosaure a des piques sur le dos, sur la queue, et même sur les épaules ! C'est un petit cousin du Stégosaure, et il vivait en Afrique.",
+   "Attention, ça pique ! Le Kennetrosaure a des piques sur le dos, sur la queue, et même sur les épaules ! C'est un petit cousin du Stégosaure, et il vivait en Afrique.",
+   "Attention, ça pique ! Le Quènetrosaure a des piques sur le dos, sur la queue, et même sur les épaules ! C'est un petit cousin du Stégosaure, et il vivait en Afrique.",
+   "Attention, ça pique ! Le Kène trosaure a des piques sur le dos, sur la queue, et même sur les épaules ! C'est un petit cousin du Stégosaure, et il vivait en Afrique.",
+   "Attention, ça pique ! Le Kaine-trosaure a des piques sur le dos, sur la queue, et même sur les épaules ! C'est un petit cousin du Stégosaure, et il vivait en Afrique.",
+   "Attention, ça pique ! Le Kènetrozore a des piques sur le dos, sur la queue, et même sur les épaules ! C'est un petit cousin du Stégosaure, et il vivait en Afrique."
+  ],
+  "entendre": [
+   "^atɑ̃sjɔ̃",
+   "kɛnə?tʁozɔʁ",
+   "sapik"
+  ]
+ },
+ "d02b90cf63ca": {
+  "variantes": [
+   "Il fait très chaud. Les Kèntrosaures se reposent à l'ombre.",
+   "Il fait très chaud. Les Kennetrosaures se reposent à l'ombre.",
+   "Il fait très chaud. Les Quènetrosaures se reposent à l'ombre.",
+   "Il fait très chaud. Les Kène trosaures se reposent à l'ombre.",
+   "Il fait très chaud. Les Kaine-trosaures se reposent à l'ombre.",
+   "Il fait très chaud. Les Kènetrozores se reposent à l'ombre."
+  ],
+  "entendre": [
+   "^ilfɛ",
+   "kɛnə?tʁozɔʁ"
+  ]
  }
 }
