@@ -5,11 +5,13 @@ REPRENDRE.PY — refait les phrases mal dites, avec d'autres façons de les écr
 Dans reprises.json, pour chaque phrase (par son numéro) :
     "variantes" : les façons d'écrire à essayer, la meilleure d'abord
     "attendu"   : (facultatif) ce qu'on doit entendre, si le contrôle se trompe sur la phrase d'origine
+    "entendre"  : (facultatif) les sons exigés, sans espaces, en expressions régulières (quand le contrôle est trop indulgent)
 On garde la meilleure prise, sous le même numéro : le reste de l'appli ne change pas.
 """
 import argparse
 import json
 import os
+import re
 import subprocess
 import tempfile
 import time
@@ -54,12 +56,19 @@ def candidats(texte):
 for rang, numero in enumerate(ordre, 1):
     depart = time.time()
     attendu = reprises[numero].get('attendu', phrases[numero])
+    exiges = reprises[numero].get('entendre', [])
     meilleure = None
     for texte in reprises[numero]['variantes']:
         for son in candidats(texte):
             note, juste, entendu = c.controler(son, attendu)
             accent = entendu.count('ɾ')         # des « r » roulés : la voix a pris un accent étranger
-            valeur = (juste, -accent, note)
+            sons = entendu.split('sons entendus : ')[1].replace(' ', '')
+            presents = sum(bool(re.search(e, sons)) for e in exiges)
+            if exiges and presents == len(exiges):
+                note = 1.0                      # tous les sons exigés sont là : la prise est bonne
+            elif exiges:
+                note = min(note, 0.8)
+            valeur = (juste, -accent, note, presents)
             print(f'   {texte[:50]} | {valeur} | {entendu[:300]}', flush=True)
             if meilleure is None or valeur > meilleure[0]:
                 meilleure = (valeur, son, entendu, texte)
@@ -67,7 +76,7 @@ for rang, numero in enumerate(ordre, 1):
                 break
         if juste and not accent and note >= 0.85:
             break
-    (juste, accent, note), son, entendu, texte = meilleure
+    (juste, accent, note, _), son, entendu, texte = meilleure
     bon = juste and not accent and note >= voix_conteuse.RESSEMBLANCE
     with tempfile.TemporaryDirectory() as temporaire:
         wav = os.path.join(temporaire, 'voix.wav')
