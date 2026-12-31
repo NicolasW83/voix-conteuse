@@ -6,6 +6,7 @@ Dans reprises.json, pour chaque phrase (par son numéro) :
     "variantes" : les façons d'écrire à essayer, la meilleure d'abord
     "attendu"   : (facultatif) ce qu'on doit entendre, si le contrôle se trompe sur la phrase d'origine
     "entendre"  : (facultatif) les sons exigés, sans espaces, en expressions régulières (quand le contrôle est trop indulgent)
+    "souffle"   : (facultatif) durée minimum, en millisecondes, du souffle d'un « s » au début (sinon on entend « té ça »)
 On garde la meilleure prise, sous le même numéro : le reste de l'appli ne change pas.
 """
 import argparse
@@ -16,6 +17,7 @@ import subprocess
 import tempfile
 import time
 
+import numpy
 import soundfile
 
 import posee
@@ -40,6 +42,20 @@ courte = posee.Posee(c)
 PRISES = 4      # par façon d'écrire
 
 
+def souffle(son, frequence):
+    """Durée (ms) du souffle avant la première voyelle : 65 au moins pour un « s » bien dit."""
+    pas = int(frequence * 0.005)
+    n = int(frequence) // pas
+    sons = [numpy.abs(numpy.fft.rfft(son[i * pas:(i + 1) * pas] * numpy.hanning(pas), 1024)) ** 2 for i in range(n)]
+    f = numpy.fft.rfftfreq(1024, 1 / frequence)
+    aigu = numpy.array([s[(f > 3500) & (f < 11000)].sum() for s in sons])
+    grave = numpy.array([s[(f > 100) & (f < 1500)].sum() for s in sons])
+    voyelle = int(numpy.argmax(grave > 0.15 * numpy.sort(grave)[-10]))
+    if voyelle == 0:
+        return 0
+    return 5 * (voyelle - int(numpy.argmax(aigu[:voyelle] > 0.1 * aigu[:voyelle].max())))
+
+
 def candidats(texte):
     """Fabrique des prises d'un texte, l'une après l'autre."""
     if len(texte) <= voix_conteuse.PHRASE:
@@ -57,6 +73,7 @@ for rang, numero in enumerate(ordre, 1):
     depart = time.time()
     attendu = reprises[numero].get('attendu', phrases[numero])
     exiges = reprises[numero].get('entendre', [])
+    minimum = reprises[numero].get('souffle', 0)
     meilleure = None
     for texte in reprises[numero]['variantes']:
         for son in candidats(texte):
@@ -68,6 +85,11 @@ for rang, numero in enumerate(ordre, 1):
                 note = 1.0                      # tous les sons exigés sont là : la prise est bonne
             elif exiges:
                 note = min(note, 0.8)
+            if minimum:
+                duree = souffle(numpy.asarray(son, dtype='float32'), c.frequence)
+                entendu += f' ; souffle {duree} ms'
+                if duree < minimum:
+                    note = min(note, 0.3)       # début avalé
             valeur = (juste, -accent, note, presents)
             print(f'   {texte[:50]} | {valeur} | {entendu[:300]}', flush=True)
             if meilleure is None or valeur > meilleure[0]:
