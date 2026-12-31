@@ -1,13 +1,16 @@
 {
  "7ee762b0933b": {
   "variantes": [
-   "C'est ça. Le Kintrosaure rentre chez lui, avec toutes ses piques.",
    "C'est ça. Le Kèntrosaure rentre chez lui, avec toutes ses piques.",
-   "C'est ça. Le Kintrozore rentre chez lui, avec toutes ses piques."
+   "C'est ça. Le Kennetrosaure rentre chez lui, avec toutes ses piques.",
+   "C'est ça. Le Quènetrosaure rentre chez lui, avec toutes ses piques.",
+   "C'est ça. Le Kène trosaure rentre chez lui, avec toutes ses piques.",
+   "C'est ça. Le Kaine-trosaure rentre chez lui, avec toutes ses piques.",
+   "C'est ça. Le Kènetrozore rentre chez lui, avec toutes ses piques."
   ],
   "entendre": [
    "^sɛsa",
-   "k(ɛ̃|ɛn)tʁozɔʁ",
+   "kɛnə?tʁozɔʁ",
    "pik$"
   ],
   "souffle": 60,
